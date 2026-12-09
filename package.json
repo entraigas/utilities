@@ -1,0 +1,27 @@
+{
+    "name": "utilities",
+    "type": "module",
+    "version": "0.1",
+    "description": "Javascript functions",
+    "scripts": {
+        "build": "tsc",
+        "test": "vitest"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/entraigas/utilities.git"
+    },
+    "keywords": [
+        "Javascript utilities"
+    ],
+    "author": "Marcelo Entraigas",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/entraigas/utilities/issues"
+    },
+    "homepage": "https://github.com/entraigas/utilities#readme",
+    "devDependencies": {
+        "@types/node": "^26.6.11",
+        "vitest": "^5.1.2"
+    }
+}
