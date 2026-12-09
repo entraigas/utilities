@@ -2,12 +2,12 @@
 
 Small, dependency-free TypeScript helpers:
 
-| File | What it gives you |
-| --- | --- |
-| [`try-catch.ts`](./try-catch.ts) | `tryCatch` / `tryCatchSync`: errors as return values instead of `try/catch` blocks |
-| [`share-request.ts`](./share-request.ts) | `shareRequest`: identical async requests that are already running share one call |
-| [`utils.ts`](./utils.ts) | Type and emptiness checks (`isString`, `isEmpty`, …) |
-| [`Cache.class.ts`](./Cache.class.ts) | `Cache`: in-memory cache with max age and stale-while-revalidate |
+| File                                     | What it gives you                                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| [`try-catch.ts`](./try-catch.ts)         | `tryCatch` / `tryCatchSync`: errors as return values instead of `try/catch` blocks |
+| [`share-request.ts`](./share-request.ts) | `shareRequest`: identical async requests that are already running share one call   |
+| [`utils.ts`](./utils.ts)                 | Type and emptiness checks (`isString`, `isEmpty`, …)                               |
+| [`Cache.class.ts`](./Cache.class.ts)     | `Cache`: in-memory cache with max age and stale-while-revalidate                   |
 
 ## Install
 
@@ -40,10 +40,10 @@ if ('error' in parsed) {
 }
 ```
 
-| Function | Signature |
-| --- | --- |
-| `tryCatch` | `tryCatch<T>(promise: Promise<T>): Promise<{ data: T } \| { error: Error }>` |
-| `tryCatchSync` | `tryCatchSync<T>(run: () => T): { data: T } \| { error: Error }` |
+| Function       | Signature                                                                    |
+| -------------- | ---------------------------------------------------------------------------- |
+| `tryCatch`     | `tryCatch<T>(promise: Promise<T>): Promise<{ data: T } \| { error: Error }>` |
+| `tryCatchSync` | `tryCatchSync<T>(run: () => T): { data: T } \| { error: Error }`             |
 
 ---
 
@@ -52,13 +52,13 @@ if ('error' in parsed) {
 While a request for a given `key` is still running, later calls with the same key get the same promise instead of starting a new request. When it settles (resolves or rejects) the key is freed, so the next call runs again.
 
 ```ts
-import { shareRequest } from './share-request'
+import { shareRequest } from './share-request';
 
 const getUser = (id: string) =>
-  shareRequest(`user:${id}`, () => fetch(`/api/users/${id}`).then(r => r.json()))
+  shareRequest(`user:${id}`, () => fetch(`/api/users/${id}`).then((r) => r.json()));
 
 // Only one HTTP request is sent:
-const [a, b] = await Promise.all([getUser('42'), getUser('42')])
+const [a, b] = await Promise.all([getUser('42'), getUser('42')]);
 ```
 
 `shareRequest<T>(key: string, run: () => Promise<T>): Promise<T>`
@@ -71,29 +71,29 @@ It does not cache results; combine it with `Cache` for that (which `Cache.reques
 
 Type guards that take `unknown` and return `boolean`.
 
-| Function | `true` when the value is… |
-| --- | --- |
-| `isNumber` | a finite number (`NaN` and `Infinity` are `false`) |
-| `isString` | a string |
-| `isBoolean` | a boolean |
-| `isArray` | an array |
-| `isObject` | a non-null, non-array object |
-| `isFunction` | a function |
-| `isUndefined` | `undefined` |
-| `isNull` | `null` |
-| `isNullOrUndefined` | `null` or `undefined` |
-| `isEmptyString` | a string that is empty or only whitespace |
-| `isEmptyArray` | an array with no items |
-| `isEmptyObject` | a plain object with no own keys |
-| `isEmpty` | any of the four above: empty string, empty array, empty object, or `null`/`undefined` |
+| Function            | `true` when the value is…                                                             |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `isNumber`          | a finite number (`NaN` and `Infinity` are `false`)                                    |
+| `isString`          | a string                                                                              |
+| `isBoolean`         | a boolean                                                                             |
+| `isArray`           | an array                                                                              |
+| `isObject`          | a non-null, non-array object                                                          |
+| `isFunction`        | a function                                                                            |
+| `isUndefined`       | `undefined`                                                                           |
+| `isNull`            | `null`                                                                                |
+| `isNullOrUndefined` | `null` or `undefined`                                                                 |
+| `isEmptyString`     | a string that is empty or only whitespace                                             |
+| `isEmptyArray`      | an array with no items                                                                |
+| `isEmptyObject`     | a plain object with no own keys                                                       |
+| `isEmpty`           | any of the four above: empty string, empty array, empty object, or `null`/`undefined` |
 
 ```ts
-import { isEmpty, isNumber } from './utils'
+import { isEmpty, isNumber } from './utils';
 
-isNumber(NaN)     // false
-isEmpty('   ')    // true
-isEmpty({})       // true
-isEmpty(0)        // false
+isNumber(NaN); // false
+isEmpty('   '); // true
+isEmpty({}); // true
+isEmpty(0); // false
 ```
 
 ---
@@ -115,33 +115,30 @@ A key can be anything. Strings are used as-is; any other value is turned into a 
 ### Usage
 
 ```ts
-import Cache from './Cache.class'
+import Cache from './Cache.class';
 
-const cache = new Cache({ maxAge: 60, swr: 300 })
+const cache = new Cache({ maxAge: 60, swr: 300 });
 
 // Manual get/set
-cache.set(['user', 42], { name: 'Ada' })
-cache.get(['user', 42])                 // { name: 'Ada' }
-cache.set('config', cfg, { maxAge: 10 }) // per-entry override
+cache.set(['user', 42], { name: 'Ada' });
+cache.get(['user', 42]); // { name: 'Ada' }
+cache.set(['user', 42], { name: 'Ada' }, { maxAge: 1 }); // per-entry override
 
 // Fetch-through: cached, deduplicated, revalidated in the background
-const user = await cache.request(
-  ['user', 42],
-  () => fetch('/api/users/42').then(r => r.json()),
-)
+const user = await cache.request(['user', 42], () => fetch('/api/users/42').then((r) => r.json()));
 ```
 
 ### API
 
-| Method | Description |
-| --- | --- |
-| `new Cache(config?: { maxAge?, swr? })` | Create a cache with default lifetimes (seconds). |
-| `set(keys, data, config?)` | Store `data`. `config` overrides `maxAge` / `swr` for this entry. |
-| `get(keys)` | Fresh data, or `undefined` if missing, stale or expired. |
-| `request(keys, run, config?)` | Returns fresh data from the cache; if stale, returns it and calls `run(keys)` in the background to refresh it (if that refresh fails, the error is ignored and the stale entry is dropped); if missing, awaits `run(keys)` and caches the result. Concurrent calls for the same key share one `run` call. Errors from an awaited `run` are thrown, and nothing is cached. |
-| `remove(keys)` | Delete one entry. Returns `true` if it existed. |
-| `clear()` | Delete every entry. |
-| `hash(keys, prefix = 'cached')` | The string key used internally for `keys`. |
+| Method                                  | Description                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new Cache(config?: { maxAge?, swr? })` | Create a cache with default lifetimes (seconds).                                                                                                                                                                                                                                                                                                                          |
+| `set(keys, data, config?)`              | Store `data`. `config` overrides `maxAge` / `swr` for this entry.                                                                                                                                                                                                                                                                                                         |
+| `get(keys)`                             | Fresh data, or `undefined` if missing, stale or expired.                                                                                                                                                                                                                                                                                                                  |
+| `request(keys, run, config?)`           | Returns fresh data from the cache; if stale, returns it and calls `run(keys)` in the background to refresh it (if that refresh fails, the error is ignored and the stale entry is dropped); if missing, awaits `run(keys)` and caches the result. Concurrent calls for the same key share one `run` call. Errors from an awaited `run` are thrown, and nothing is cached. |
+| `remove(keys)`                          | Delete one entry. Returns `true` if it existed.                                                                                                                                                                                                                                                                                                                           |
+| `clear()`                               | Delete every entry.                                                                                                                                                                                                                                                                                                                                                       |
+| `hash(keys, prefix = 'cached')`         | The string key used internally for `keys`.                                                                                                                                                                                                                                                                                                                                |
 
 The helpers `hashTo32bit(text)` and `hashObject(value, prefix?)` are also exported.
 
